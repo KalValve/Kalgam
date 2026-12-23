@@ -1,6 +1,7 @@
 #include "../SDK/SDK.h"
 
 #include "../Features/Players/PlayerUtils.h"
+#include "../Features/Misc/AutoQueue/AutoQueue.h"
 
 MAKE_SIGNATURE(CTFPlayerPanel_GetTeam, "client.dll", "8B 91 ? ? ? ? 83 FA ? 74 ? 48 8B 05", 0x0);
 MAKE_SIGNATURE(vgui_Panel_SetBgColor, "client.dll", "89 91 ? ? ? ? C3 CC CC CC CC CC CC CC CC CC 48 8B 41", 0x0);
@@ -85,6 +86,9 @@ MAKE_HOOK(CVGui_RunFrame, S::CVGui_RunFrame(), void,
 	void* rcx)
 {
 	DEBUG_RETURN(CVGui_RunFrame, rcx);
+
+	if (!G::Unload)
+		F::AutoQueue.Run();
 
 	if (!s_pTeamStatus)
 		return CALL_ORIGINAL(rcx);

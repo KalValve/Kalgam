@@ -73,8 +73,11 @@ MAKE_HOOK(CTFPartyClient_RequestQueueForMatch, S::CTFPartyClient_RequestQueueFor
 {
 	DEBUG_RETURN(CTFPartyClient_RequestQueueForMatch, rcx, eMatchGroup);
 
-	I::TFGCClientSystem->SetPendingPingRefresh(true);
-	I::TFGCClientSystem->PingThink();
+	if (I::TFGCClientSystem)
+	{
+		I::TFGCClientSystem->SetPendingPingRefresh(true);
+		I::TFGCClientSystem->PingThink();
+	}
 
 	CALL_ORIGINAL(rcx, eMatchGroup);
 }

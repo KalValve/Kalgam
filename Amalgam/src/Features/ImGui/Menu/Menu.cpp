@@ -3649,6 +3649,7 @@ void CMenu::MenuSettings(int iTab)
 			FToggle(Vars::Debug::Logging, FToggleEnum::Right);
 			FToggle(Vars::Debug::Options, FToggleEnum::Left);
 			FToggle(Vars::Debug::CrashLogging, FToggleEnum::Right);
+			FToggle(Vars::Debug::CLMoveLogging, FToggleEnum::Left);
 
 #ifdef DEBUG_TRACES
 			FToggle(Vars::Debug::VisualizeTraces, FToggleEnum::Left);

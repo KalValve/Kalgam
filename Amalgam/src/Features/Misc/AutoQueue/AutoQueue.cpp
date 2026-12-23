@@ -36,6 +36,14 @@ void CAutoQueue::Run()
 	if (!I::EngineClient || !I::GlobalVars || !I::TFPartyClient)
 		return;
 
+	// These methods are resolved from client signatures at startup.
+	if (!S::CTFPartyClient_BInQueueForMatchGroup() ||
+		!S::CTFPartyClient_RequestQueueForMatch() ||
+		!S::CTFPartyClient_CancelMatchQueueRequest() ||
+		!S::CTFPartyClient_LoadSavedCasualCriteria() ||
+		!S::CCasualCriteriaHelper_CCasualCriteriaHelper())
+		return;
+
 	const bool bAutoCasualQueue = Vars::Misc::Queueing::AutoCasualQueue.Value;
 	const bool bRequeueIfEnabled = Vars::Misc::Queueing::RQif.Value;
 	const bool bRequeueIfKicked = Vars::Misc::Queueing::RQkick.Value;
@@ -102,13 +110,6 @@ void CAutoQueue::Run()
 		m_bWasInGame = true;
 		m_flDisconnectTime = -1.0f;
 	}
-
-	// The recorded crashes occurred in AutoQueue while the game was active,
-	// inside the client matchmaking path. Do not call TFPartyClient or abandon
-	// the match from CL_Move while attached to a server. Pending kick requeues
-	// are still processed after disconnect below.
-	if (bInGame && bRequeueIfEnabled)
-		return;
 
 	// Wait out connection teardown, but do not use the potentially stale
 	// ClientState NetChannel pointer as a connection test.
@@ -190,7 +191,7 @@ void CAutoQueue::Run()
 				return;
 			}
 
-			if (!m_bAbandonRequested && I::TFGCClientSystem)
+			if (!m_bAbandonRequested && I::TFGCClientSystem && S::CTFGCClientSystem_AbandonCurrentMatch())
 			{
 				m_bAbandonRequested = true;
 				m_bPendingAbandonRequeue = true;

@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <mutex>
+#include <cstring>
 
 #include "../Features/ImGui/Notifications/Notifications.h"
 #include "../Features/ImGui/Menu/Menu.h"
@@ -42,6 +43,9 @@ void SDK::Output(const char* sFunction, const char* sLog, Color_t tColor,
 	int iTo, const char* sIcon, int iMessageBox,
 	const char* sLeft, const char* sRight)
 {
+	if (sFunction && std::strcmp(sFunction, "CL_Move") == 0 && !Vars::Debug::CLMoveLogging.Value)
+		return;
+
 	if (sLog)
 	{
 		if (iTo & OUTPUT_CONSOLE)
