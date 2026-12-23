@@ -842,7 +842,6 @@ NAMESPACE_BEGIN(Vars)
 			CVar(AchievementSpam, "Achievement spam", false);
 			CVar(AchievementSpamID, "Achievement spam id", 2332);
 			CVar(Micspam, "Micspam", false);
-			CVar(NoiseSpam, "Noise spam", false);
 			CVar(CallVoteSpam, "Callvote spam", false);
 			CVar(AutoReport, "Auto report players", false);
 			NAMESPACE_BEGIN(ChatSpam)
