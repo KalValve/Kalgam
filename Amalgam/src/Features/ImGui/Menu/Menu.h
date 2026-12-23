@@ -17,6 +17,10 @@ class CMenu
 {
 private:
 	void DrawMenu();
+#ifdef KALGAM_BETA
+	void DrawBetaNotice();
+	bool m_bBetaNoticePending = false;
+#endif
 
 	void MenuAimbot(int iTab = 0);
 	void MenuHVH(int iTab = 0);

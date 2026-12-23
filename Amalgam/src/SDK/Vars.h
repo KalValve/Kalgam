@@ -1043,7 +1043,7 @@ NAMESPACE_BEGIN(Vars)
 	NAMESPACE_BEGIN(Debug)
 		CVar(Info, "Debug info", false, NOSAVE);
 		CVar(Logging, "Debug logging", false, NOSAVE);
-		CVar(CLMoveLogging, "CL_Move logging", false, NOSAVE);
+		CVar(CLCMoveLogging, "CLC_Move logging", false, NOSAVE);
 		CVar(Options, "Debug options", false, NOSAVE);
 		CVar(CrashLogging, "Crash logging", true, NOBIND);
 

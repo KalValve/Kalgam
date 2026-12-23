@@ -46,9 +46,7 @@ jobs:
 
       - name: Build
         working-directory: ${{ env.GITHUB_WORKSPACE }}
-        env:
-          CL: ${{ github.ref == 'refs/heads/beta' && '/DKALGAM_BETA' || '' }}
-        run: msbuild Amalgam.sln /p:Platform=${{ matrix.platform }} /p:Configuration=${{ matrix.configuration }}
+        run: msbuild Amalgam.sln /p:Platform=${{ matrix.platform }} /p:Configuration=${{ matrix.configuration }} /p:KalgamBeta=${{ github.ref == 'refs/heads/beta' && 'true' || 'false' }}
 
       - uses: actions/upload-artifact@v4
         with:

@@ -19,17 +19,6 @@ MAKE_HOOK(CL_Move, S::CL_Move(), void,
 	if (G::Unload)
 		return CALL_ORIGINAL(accumulated_extra_samples, bFinalTick);
 
-	if (Vars::Debug::CLMoveLogging.Value)
-	{
-		static ULONGLONG uLastLogTime = 0;
-		const ULONGLONG uNow = GetTickCount64();
-		if (uNow - uLastLogTime >= 1000)
-		{
-			uLastLogTime = uNow;
-			SDK::Output("CL_Move", std::format("Final tick: {}, extra samples: {:.3f}", bFinalTick, accumulated_extra_samples).c_str(), {}, OUTPUT_CONSOLE);
-		}
-	}
-
 	F::NetworkFix.FixInputDelay(bFinalTick);
 	F::Backtrack.m_iTickCount = I::GlobalVars->tickcount + 1;
 	if (!Vars::Misc::Game::NetworkFix.Value && !SDK::IsLoopback())

@@ -5,6 +5,8 @@ void CMenu::AddOutput(const char*, const char*, Color_t) {}
 #else
 
 #include "Components.h"
+#include <filesystem>
+#include <fstream>
 #include "../Notifications/Notifications.h"
 #include "../../Configs/Configs.h"
 #include "../../Binds/Binds.h"
@@ -137,33 +139,6 @@ void CMenu::DrawMenu()
 				MenuSearch(sSearch);
 		} EndChild();
 		PopStyleVar(2);
-
-#ifdef KALGAM_BETA
-		static bool bShowBetaNotice = true;
-		if (bShowBetaNotice)
-		{
-			OpenPopup("##BetaNotice");
-			if (FBeginPopupModal("##BetaNotice"))
-			{
-				PushFont(F::Render.FontBold);
-				PushStyleColor(ImGuiCol_Text, F::Render.Accent.Value);
-				TextUnformatted("Beta notice");
-				PopStyleColor();
-				PopFont();
-				Separator();
-				PushTextWrapPos(GetCursorPosX() + H::Draw.Scale(440));
-				TextWrapped("This is a beta build of Kalgam. Features may be broken or may not work at all. The game may crash while using this build.");
-				PopTextWrapPos();
-				Separator();
-				if (FButton("I understand", FButtonEnum::None, { 440, 30 }))
-				{
-					bShowBetaNotice = false;
-					CloseCurrentPopup();
-				}
-				EndPopup();
-			}
-		}
-#endif
 
 		End();
 	}
@@ -3690,7 +3665,6 @@ void CMenu::MenuSettings(int iTab)
 			FToggle(Vars::Debug::Logging, FToggleEnum::Right);
 			FToggle(Vars::Debug::Options, FToggleEnum::Left);
 			FToggle(Vars::Debug::CrashLogging, FToggleEnum::Right);
-			FToggle(Vars::Debug::CLMoveLogging, FToggleEnum::Left);
 
 #ifdef DEBUG_TRACES
 			FToggle(Vars::Debug::VisualizeTraces, FToggleEnum::Left);
@@ -3702,6 +3676,7 @@ void CMenu::MenuSettings(int iTab)
 			if (Section("##Debug"))
 			{
 				FToggle(Vars::Debug::DrawHitboxes);
+				FToggle(Vars::Debug::CLCMoveLogging);
 
 				if (FButton("Restore visuals", FButtonEnum::Left))
 				{
@@ -4460,6 +4435,56 @@ void CMenu::DrawBinds()
 }
 #pragma endregion
 
+#ifdef KALGAM_BETA
+static std::string GetBetaNoticePath()
+{
+	return F::Configs.m_sConfigPath + "beta_notice_accepted.txt";
+}
+
+void CMenu::DrawBetaNotice()
+{
+	using namespace ImGui;
+	constexpr const char* sPopup = "##KalgamBetaNotice";
+	if (!IsPopupOpen(sPopup))
+		OpenPopup(sPopup);
+
+	PushStyleVar(ImGuiStyleVar_WindowPadding, { H::Draw.Scale(16), H::Draw.Scale(12) });
+	if (FBeginPopupModal(sPopup))
+	{
+		static float flShown = 0.f;
+		if ((flShown += GetIO().DeltaTime) >= 30.f)
+		{
+			m_bBetaNoticePending = false;
+			CloseCurrentPopup();
+			I::MatSystemSurface->SetCursorAlwaysVisible(m_bIsOpen = false);
+		}
+		PushTextWrapPos(GetCursorPos().x + H::Draw.Scale(440));
+		PushStyleColor(ImGuiCol_Text, F::Render.Accent.Value);
+		PushFont(F::Render.IconFont);
+		TextUnformatted(ICON_MD_WARNING);
+		PopFont();
+		SameLine();
+		PushFont(F::Render.FontBold);
+		TextUnformatted("beta notice");
+		PopFont();
+		PopStyleColor();
+		Separator();
+		TextWrapped("You are using a beta build of Kalgam. Changes are untested. Features may be broken or may not work at all. The game may crash.");
+		TextWrapped("Download builds from the Kalgam GitHub repository. Copies from other sources may have been modified.");
+		PopTextWrapPos();
+		Separator();
+		if (FButton("ok i understand.", FButtonEnum::None, { 440, 30 }))
+		{
+			std::ofstream{ GetBetaNoticePath() };
+			m_bBetaNoticePending = false;
+			CloseCurrentPopup();
+		}
+		EndPopup();
+	}
+	PopStyleVar();
+}
+#endif
+
 static inline void ManageVars()
 {
 	Vars::ESP::ActiveGroups.m_vValues = {};
@@ -4488,11 +4513,28 @@ void CMenu::Render()
 	if (U::KeyHandler.Pressed(Vars::Menu::PrimaryKey.Value) || U::KeyHandler.Pressed(Vars::Menu::SecondaryKey.Value))
 		I::MatSystemSurface->SetCursorAlwaysVisible(m_bIsOpen = !m_bIsOpen);
 
+#ifdef KALGAM_BETA
+	static bool bNoticeChecked = false;
+	if (!bNoticeChecked && !F::Configs.m_sConfigPath.empty())
+	{
+		bNoticeChecked = true;
+		std::error_code ec;
+		if (m_bBetaNoticePending = !std::filesystem::exists(GetBetaNoticePath(), ec))
+			I::MatSystemSurface->SetCursorAlwaysVisible(m_bIsOpen = true);
+	}
+	if (m_bBetaNoticePending && !m_bIsOpen)
+		I::MatSystemSurface->SetCursorAlwaysVisible(m_bIsOpen = true);
+#endif
+
 	PushFont(F::Render.FontRegular);
 	if (m_bIsOpen)
 	{
 		ManageVars();
 		DrawMenu();
+#ifdef KALGAM_BETA
+		if (m_bBetaNoticePending)
+			DrawBetaNotice();
+#endif
 
 		AddDraggable("Ticks", Vars::Menu::TicksDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::Ticks);
 		AddDraggable("Crit hack", Vars::Menu::CritsDisplay, FGet(Vars::Menu::Indicators) & Vars::Menu::IndicatorsEnum::CritHack);
