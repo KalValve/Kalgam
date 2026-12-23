@@ -1083,6 +1083,14 @@ void CVisuals::CreateMove(CTFPlayer* pLocal, CTFWeaponBase* pWeapon)
 
 void CVisuals::LocalAnimations(CTFPlayer* pLocal, CTFWeaponBase* pWeapon, CUserCmd* pCmd, bool bSendPacket)
 {
+	// The client animation hook updates local taunts. Advancing them here as
+	// well can make the animation run faster on the local client.
+	if (pLocal->IsTaunting() && !Vars::AntiAim::TauntSpin.Value)
+	{
+		m_vAngles.clear();
+		return;
+	}
+
 	if (Vars::AntiAim::TauntSpin.Value && pLocal->IsTaunting())
 	{
 		if (Vars::AntiAim::TauntSpin.Value && pLocal->m_bAllowMoveDuringTaunt())
