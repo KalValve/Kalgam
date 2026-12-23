@@ -138,6 +138,33 @@ void CMenu::DrawMenu()
 		} EndChild();
 		PopStyleVar(2);
 
+#ifdef KALGAM_BETA
+		static bool bShowBetaNotice = true;
+		if (bShowBetaNotice)
+		{
+			OpenPopup("##BetaNotice");
+			if (FBeginPopupModal("##BetaNotice"))
+			{
+				PushFont(F::Render.FontBold);
+				PushStyleColor(ImGuiCol_Text, F::Render.Accent.Value);
+				TextUnformatted("Beta notice");
+				PopStyleColor();
+				PopFont();
+				Separator();
+				PushTextWrapPos(GetCursorPosX() + H::Draw.Scale(440));
+				TextWrapped("This is a beta build of Kalgam. Features may be broken or may not work at all. The game may crash while using this build.");
+				PopTextWrapPos();
+				Separator();
+				if (FButton("I understand", FButtonEnum::None, { 440, 30 }))
+				{
+					bShowBetaNotice = false;
+					CloseCurrentPopup();
+				}
+				EndPopup();
+			}
+		}
+#endif
+
 		End();
 	}
 	PopStyleVar();
@@ -1500,6 +1527,20 @@ void CMenu::MenuMisc(int iTab)
 					FSlider(Vars::Misc::Queueing::QueueDelay, FSliderEnum::Right);
 					FToggle(Vars::Misc::Queueing::AutoDumpProfiles, FToggleEnum::Left);
 					FSlider(Vars::Misc::Queueing::AutoDumpDelay, FSliderEnum::Right);
+				} EndSection();
+				if (Section("Requeue"))
+				{
+					FToggle(Vars::Misc::Queueing::RQif);
+					PushTransparent(!Vars::Misc::Queueing::RQif.Value);
+					{
+						FSlider(Vars::Misc::Queueing::RQplt, FSliderEnum::Left);
+						FSlider(Vars::Misc::Queueing::RQpgt, FSliderEnum::Right);
+						FToggle(Vars::Misc::Queueing::RQkick, FToggleEnum::Left);
+						FToggle(Vars::Misc::Queueing::RQnoAbandon, FToggleEnum::Right);
+						FToggle(Vars::Misc::Queueing::RQIgnoreFriends, FToggleEnum::Left);
+						FToggle(Vars::Misc::Queueing::RQLTM, FToggleEnum::Right);
+					}
+					PopTransparent();
 				} EndSection();
 				if (Section("Auto items"))
 				{
