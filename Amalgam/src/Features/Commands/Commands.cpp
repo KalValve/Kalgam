@@ -279,21 +279,89 @@ AddCommand("cat_ignore",
 	})
 	AddCommand("cat_achievement_unlock",
 	{
-		if (!vArgs.empty() && FNV1A::Hash32(vArgs.front()) != FNV1A::Hash32Const("all") && FNV1A::Hash32(vArgs.front()) != FNV1A::Hash32Const("normal"))
+		if (vArgs.size() > 1)
 		{
-			SDK::Output("Usage:\n\tcat_achievement_unlock [all]");
+			SDK::Output("Usage:\n\tcat_achievement_unlock [all|item|weapon]");
 			return;
 		}
-		F::Misc.UnlockAchievements();
+		const uint32_t uMode = vArgs.empty() ? FNV1A::Hash32Const("all") : FNV1A::Hash32(vArgs.front());
+		switch (uMode)
+		{
+		case FNV1A::Hash32Const("all"):
+		case FNV1A::Hash32Const("normal"):
+			F::Misc.UnlockAchievements();
+			break;
+		case FNV1A::Hash32Const("item"):
+		case FNV1A::Hash32Const("items"):
+		case FNV1A::Hash32Const("weapon"):
+		case FNV1A::Hash32Const("weapons"):
+			F::Misc.UnlockItemAchievements();
+			break;
+		default:
+			SDK::Output("Usage:\n\tcat_achievement_unlock [all|item|weapon]");
+			break;
+		}
 	})
 	AddCommand("cat_achievement_lock",
 	{
-		if (!vArgs.empty() && FNV1A::Hash32(vArgs.front()) != FNV1A::Hash32Const("all") && FNV1A::Hash32(vArgs.front()) != FNV1A::Hash32Const("normal"))
+		if (vArgs.size() > 1)
 		{
-			SDK::Output("Usage:\n\tcat_achievement_lock [all]");
+			SDK::Output("Usage:\n\tcat_achievement_lock [all|item|weapon]");
 			return;
 		}
-		F::Misc.LockAchievements();
+		const uint32_t uMode = vArgs.empty() ? FNV1A::Hash32Const("all") : FNV1A::Hash32(vArgs.front());
+		switch (uMode)
+		{
+		case FNV1A::Hash32Const("all"):
+		case FNV1A::Hash32Const("normal"):
+			F::Misc.LockAchievements();
+			break;
+		case FNV1A::Hash32Const("item"):
+		case FNV1A::Hash32Const("items"):
+		case FNV1A::Hash32Const("weapon"):
+		case FNV1A::Hash32Const("weapons"):
+			F::Misc.LockItemAchievements();
+			break;
+		default:
+			SDK::Output("Usage:\n\tcat_achievement_lock [all|item|weapon]");
+			break;
+		}
+	})
+	AddCommand("cat_achievement_unlock_item",
+	{
+		if (!vArgs.empty())
+		{
+			SDK::Output("Usage:\n\tcat_achievement_unlock_item");
+			return;
+		}
+		F::Misc.UnlockItemAchievements();
+	})
+	AddCommand("cat_achievement_unlock_weapon",
+	{
+		if (!vArgs.empty())
+		{
+			SDK::Output("Usage:\n\tcat_achievement_unlock_weapon");
+			return;
+		}
+		F::Misc.UnlockItemAchievements();
+	})
+	AddCommand("cat_achievement_lock_item",
+	{
+		if (!vArgs.empty())
+		{
+			SDK::Output("Usage:\n\tcat_achievement_lock_item");
+			return;
+		}
+		F::Misc.LockItemAchievements();
+	})
+	AddCommand("cat_achievement_lock_weapon",
+	{
+		if (!vArgs.empty())
+		{
+			SDK::Output("Usage:\n\tcat_achievement_lock_weapon");
+			return;
+		}
+		F::Misc.LockItemAchievements();
 	})
 	AddCommand("cat_mvm_quit",
 	{

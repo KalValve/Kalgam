@@ -835,7 +835,7 @@ namespace
 		if (!I::EngineClient || !I::SteamUserStats)
 			return;
 
-		const auto pAchievementMgr = U::Memory.CallVirtual<114, IAchievementMgr*>(I::EngineClient);
+		const auto pAchievementMgr = I::EngineClient->GetAchievementMgr();
 		if (!pAchievementMgr)
 			return;
 
@@ -940,7 +940,12 @@ void CMisc::AchievementSpam(CTFPlayer* pLocal)
 		return;
 	}
 
-	const auto pAchievementMgr = reinterpret_cast<IAchievementMgr * (*)()>(U::Memory.GetVirtual(I::EngineClient, 114))();
+	if (!I::EngineClient)
+	{
+		m_eAchievementSpamState = AchievementSpamState::IDLE;
+		return;
+	}
+	const auto pAchievementMgr = I::EngineClient->GetAchievementMgr();
 	if (!pAchievementMgr)
 	{
 		m_eAchievementSpamState = AchievementSpamState::IDLE;
